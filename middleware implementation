@@ -1,0 +1,32 @@
+const express = require("express");
+const app = express();
+
+const logger = (req, res, next) => {
+  const time = new Date().toISOString();
+  console.log(`[${time}] ${req.method} ${req.url}`);
+  next();
+};
+
+const authenticate = (req, res, next) => {
+  const apiKey = req.headers["x-api-key"];
+  if (apiKey === "secret123") {
+    next();
+  } else {
+    res.status(401).send("Unauthorized: Invalid API Key");
+  }
+};
+
+app.use(logger);
+
+app.get("/", (req, res) => {
+  res.send("Welcome to the public endpoint!");
+});
+
+app.get("/secure", authenticate, (req, res) => {
+  res.send("Welcome to the secure endpoint!");
+});
+
+const PORT = 3000;
+app.listen(PORT, () => {
+  console.log(`Server running on http://localhost:${PORT}`);
+});
